@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta charset="utf-8"><title>CivicOS</title>
+<style>
+:root{--accent:#168cff;--bg:#05090f;--panel:rgba(12,19,29,.88);--line:rgba(120,180,235,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}body{margin:0;background:radial-gradient(ellipse at 32% 42%,#102033 0,#060b12 52%,#020407 100%);color:#f4f8ff;font-family:system-ui,Arial;overflow:hidden}
+.top{height:8vh;display:flex;align-items:center;justify-content:space-between;padding:0 2vw;border-bottom:1px solid #1b2b3d;font-weight:700;letter-spacing:.5px}.brand{font-size:clamp(18px,2vw,30px)}.brand b{color:var(--accent)}.status{color:#a9b8ca;font-size:1.4vw}
+.layout{height:82vh;display:grid;grid-template-columns:6vw 1.1fr 1fr;gap:1.2vw;padding:1.4vh 1vw}
+.rail,.panel,.dock,.custom{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 0 22px #0b5ca633,inset 0 0 20px #ffffff05}
+.rail{display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:1vh 0}.rail button{font-size:clamp(18px,2.5vw,34px);background:none;border:0;color:#aab8c8}.rail button.active{color:white;text-shadow:0 0 15px var(--accent)}
+.carPanel{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+h2{font-size:2.2vw;margin:1vh 0;color:#f3f7ff}h2 span{color:var(--accent)}
+.halo{position:absolute;width:64%;height:58%;border:2px solid var(--accent);border-left-color:transparent;border-bottom-color:transparent;border-radius:50%;filter:drop-shadow(0 0 12px var(--accent));opacity:.7;transform:rotate(18deg)}
+.car{position:relative;width:88%;height:56%;display:flex;align-items:center;justify-content:center;}
+.car img{width:100%;height:100%;object-fit:contain;border-radius:20px;-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 55%,transparent 100%)}
+@keyframes float{0%,100%{transform:translateY(0) rotateY(-4deg)}50%{transform:translateY(-9px) rotateY(4deg)}}
+.dots{color:#8298b2;letter-spacing:9px;margin:1vh}.volume{width:88%;display:flex;align-items:center;gap:1vw;padding:1.5vh 1vw;border:1px solid var(--line);border-radius:18px;margin-top:1vh;color:#b9c9dc;font-size:2vw}
+input[type=range]{accent-color:var(--accent);width:100%}
+.right{display:grid;grid-template-rows:1fr 1fr;gap:1.8vh;min-width:0}
+.map{position:relative;overflow:hidden;background:linear-gradient(35deg,#142d37,#0c1b2a 50%,#173c39);padding:2vh 2vw}
+.map:before{content:"";position:absolute;inset:-20%;opacity:.65;background:repeating-linear-gradient(35deg,transparent 0 38px,#294451 39px 42px,transparent 43px 78px),repeating-linear-gradient(120deg,transparent 0 50px,#36545a 51px 54px,transparent 55px 100px)}
+.mapSearch{position:relative;background:#f7f9fc;color:#273443;border-radius:30px;padding:1.3vh 1.4vw;font-size:1.3vw;width:75%;box-shadow:0 5px 18px #0005}.lahore{position:absolute;top:43%;left:48%;font-size:1.7vw;font-weight:700}.route{position:absolute;width:5px;height:60%;background:var(--accent);transform:rotate(34deg);left:58%;top:30%;box-shadow:0 0 12px var(--accent)}.pin{position:absolute;left:48%;top:65%;font-size:2.5vw;color:#fff;text-shadow:0 0 15px var(--accent)}
+.music{display:grid;grid-template-columns:12% 1fr;gap:1vw;padding:2vh 1.5vw;align-items:center}.sources{display:flex;flex-direction:column;gap:.7vh}.sources button{background:#172331;color:white;border:1px solid #29394b;border-radius:12px;padding:1vh;font-size:1.4vw}.track{font-size:1.5vw;font-weight:700}.artist{color:#aab7c7;font-size:1.2vw;margin-top:.5vh}.controls{display:flex;justify-content:space-between;align-items:center;margin-top:1.2vh;font-size:2vw}
+.dock{height:9vh;margin:0 8vw;display:flex;align-items:center;justify-content:space-evenly}.dock button{border:0;background:none;color:#e8f2ff;font-size:1.2vw;display:flex;flex-direction:column;align-items:center;gap:.3vh}.dock strong{font-size:2vw;color:var(--accent)}
+.custom{position:absolute;z-index:5;right:2vw;top:10vh;width:35vw;padding:2vw;display:none}.custom.show{display:block}.custom h3{margin-top:0}.swatches{display:flex;gap:12px;margin:1vh 0 2vh}.swatch{width:32px;height:32px;border-radius:50%;border:2px solid white}.themebtn{background:#162537;border:1px solid var(--line);color:white;border-radius:12px;padding:12px;margin:5px}
+.controls span{padding:6px 12px;cursor:pointer}
+.drawer{position:absolute;inset:0;z-index:10;background:rgba(3,7,12,.96);display:none;flex-direction:column;padding:2vh 3vw}.drawer.show{display:flex}
+.drawer header{display:flex;justify-content:space-between;align-items:center;font-size:2vw;font-weight:700;margin-bottom:2vh}.drawer header button{background:#162537;border:1px solid var(--line);color:#fff;border-radius:12px;padding:1vh 2vw;font-size:1.6vw}
+#appgrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2vh 1vw;align-content:start}
+#appgrid button{background:none;border:0;color:#e8f2ff;font-size:1.3vw;display:flex;flex-direction:column;align-items:center;gap:1vh;padding:1vh}#appgrid img{width:6vw;height:6vw;max-width:96px;max-height:96px;border-radius:18%}#appgrid img:not([src]){visibility:hidden}#appgrid span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-aspect-ratio:4/3){.layout{grid-template-columns:7vw 1fr 1fr}.status{font-size:2vw}}
+</style></head>
+<body>
+<header class="top"><div class="brand">▰ <b>Civic</b>OS</div><div class="status">Bluetooth　 Wi-Fi　 GPS　 <span id="clock">--:--</span></div></header>
+<main class="layout">
+<nav class="rail"><button class="active" onclick="page(0)">⌂</button><button onclick="maps()">➤</button><button onclick="app('ytmusic')">♫</button><button onclick="app('bluetooth')">◉</button><button onclick="apps()">▦</button><button onclick="customize()">⚙</button></nav>
+<section class="panel carPanel" id="carPanel" ontouchstart="touchStart(event)" ontouchend="touchEnd(event)">
+<div class="halo"></div><h2>HONDA <span>CIVIC FB2</span></h2>
+<div class="car"><img src="car.jpg" alt="Honda Civic FB2"></div>
+<div class="dots">●　•　•　•</div>
+<div class="volume"><span>🔉</span><input id="vol" aria-label="Volume" type="range" min="0" max="100" value="55" oninput="setVolume(this.value)"><span>🔊</span></div>
+</section>
+<section class="right"><div class="panel map" onclick="maps()"><div class="mapSearch">📍　Search Google Maps　 🎙</div><div class="route"></div><div class="lahore">Lahore<br><small>لاہور</small></div><div class="pin">➤</div><div style="position:absolute;bottom:2vh;left:2vw;color:#8db9ff;font-weight:bold">Google Maps ↗</div></div>
+<div class="panel music"><div class="sources"><button onclick="app('youtube')">▶</button><button onclick="app('ytmusic')">◉</button><button onclick="app('spotify')">●</button><button onclick="app('bluetooth')">♫</button></div><div><div class="track">Media controls</div><div class="artist">Controls whichever app is playing</div><input type="range" min="0" max="100" value="38"><div class="controls"><span></span><span onclick="media('prev')">◀</span><span onclick="media('play')" style="border:2px solid var(--accent);border-radius:50%;padding:8px 14px">▶Ⅱ</span><span onclick="media('next')">▶</span><span></span></div></div></div></section>
+</main>
+<footer class="dock"><button onclick="maps()"><strong>⌖</strong>Maps</button><button onclick="app('youtube')"><strong>▶</strong>YouTube</button><button onclick="app('ytmusic')"><strong>◉</strong>YouTube Music</button><button onclick="app('spotify')"><strong>●</strong>Spotify</button><button onclick="app('bluetooth')"><strong>ᛒ</strong>Bluetooth</button><button onclick="apps()"><strong>▦</strong>Apps</button><button onclick="customize()"><strong>✦</strong>Customize</button></footer>
+<aside class="custom" id="custom"><h3>Customize CivicOS</h3><p>Accent colour</p><div class="swatches"><button class="swatch" style="background:#168cff" onclick="accent('#168cff')"></button><button class="swatch" style="background:#ef3340" onclick="accent('#ef3340')"></button><button class="swatch" style="background:#a66bff" onclick="accent('#a66bff')"></button><button class="swatch" style="background:#21c98b" onclick="accent('#21c98b')"></button></div><p>Dashboard style</p><button class="themebtn" onclick="density('glass')">Glass</button><button class="themebtn" onclick="density('midnight')">Midnight</button><button class="themebtn" onclick="density('carbon')">Carbon</button><p>Background glow</p><input type="range" min="0" max="100" value="55" oninput="document.body.style.filter='brightness('+(0.65+this.value/200)+')'"><p><button class="themebtn" onclick="closeCustomize()">Done</button></p></aside>
+<div class="drawer" id="drawer"><header><span>All apps</span><button onclick="closeDrawer()">Close</button></header><div id="appgrid"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+function setVolume(v){lastVol=Date.now();if(window.Civic)Civic.setVolume(parseInt(v))}
+function maps(){if(window.Civic)Civic.openMaps()}
+function app(v){if(window.Civic)Civic.openApp(v)}
+function media(a){if(window.Civic)Civic.media(a)}
+let drawerLoaded=false;
+function apps(){const d=$('#drawer');if(d.classList.contains('show')){closeDrawer();return}d.classList.add('show');if(window.Civic&&!drawerLoaded)loadApps()}
+function closeDrawer(){$('#drawer').classList.remove('show')}
+function loadApps(){let list=[];try{list=JSON.parse(Civic.getApps())}catch(e){}
+ const g=$('#appgrid');g.innerHTML='';const imgs=[];
+ list.forEach(a=>{const b=document.createElement('button');b.innerHTML='<img alt=""><span></span>';b.querySelector('span').textContent=a.label;b.onclick=()=>{closeDrawer();Civic.launch(a.pkg)};g.appendChild(b);imgs.push(b.querySelector('img'))});
+ drawerLoaded=true;let i=0;(function next(){if(i>=list.length)return;const k=i++;try{const d=Civic.getIcon(list[k].pkg);if(d)imgs[k].src='data:image/png;base64,'+d}catch(e){}setTimeout(next,0)})()}
+let lastVol=0;
+function syncVolume(){if(!window.Civic||Date.now()-lastVol<2500)return;try{$('#vol').value=Civic.getVolume()}catch(e){}}
+setInterval(syncVolume,2000);syncVolume();
+function customize(){$('#custom').classList.toggle('show')}
+function closeCustomize(){$('#custom').classList.remove('show')}
+window.closeCustomize=closeCustomize;
+window.handleBack=function(){if($('#drawer').classList.contains('show'))closeDrawer();else closeCustomize()};
+function accent(c){document.documentElement.style.setProperty('--accent',c);localStorage.setItem('accent',c)}
+function density(v){document.body.style.background=v==='midnight'?'#000':v==='carbon'?'repeating-linear-gradient(45deg,#080b10,#080b10 4px,#111820 5px)':'radial-gradient(ellipse at 32% 42%,#102033 0,#060b12 52%,#020407 100%)';localStorage.setItem('density',v)}
+function page(n){document.querySelectorAll('.rail button').forEach((b,i)=>b.classList.toggle('active',i===n))}
+let sx=0,sy=0,st=0;function touchStart(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()}
+function touchEnd(e){let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70){page(dx<0?1:0)}else if(dy>90){customize()}else if(dy< -90){apps()}}
+document.addEventListener('contextmenu',e=>{e.preventDefault();customize()});
+if(localStorage.getItem('accent'))accent(localStorage.getItem('accent'));
+if(localStorage.getItem('density'))density(localStorage.getItem('density'));
+function tick(){let d=new Date();$('#clock').textContent=d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+'  '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,30000);
+</script></body></html>
